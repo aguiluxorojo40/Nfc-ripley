@@ -8,9 +8,11 @@ import android.nfc.tech.MifareClassic
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -146,7 +148,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     // UI mínima construida por código para no depender de layouts XML.
-    private fun buildUi(): ScrollView {
+    private fun buildUi(): LinearLayout {
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(16, 48, 16, 0)
+        }
+        val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        buttons.addView(Button(this).apply {
+            text = "Compartir último"
+            setOnClickListener { shareDumps(all = false) }
+        }, lp)
+        buttons.addView(Button(this).apply {
+            text = "Compartir todos"
+            setOnClickListener { shareDumps(all = true) }
+        }, lp)
+        root.addView(buttons)
+
         scroll = ScrollView(this)
         log = TextView(this).apply {
             setPadding(24, 48, 24, 48)
@@ -156,6 +174,26 @@ class MainActivity : AppCompatActivity() {
             text = "Mifare Lab\n==========\n"
         }
         scroll.addView(log)
-        return scroll
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        return root
+    }
+
+    private fun shareDumps(all: Boolean) {
+        val files = DumpStore.list(this).let { if (all) it else it.take(1) }
+        if (files.isEmpty()) {
+            append("No hay volcados guardados.")
+            return
+        }
+        val authority = "$packageName.fileprovider"
+        val uris = ArrayList(files.map { FileProvider.getUriForFile(this, authority, it) })
+        val intent = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        }
+        intent.type = "application/json"
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(intent, "Compartir volcados"))
     }
 }

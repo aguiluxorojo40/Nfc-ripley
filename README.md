@@ -6,7 +6,7 @@ usando el NFC interno del teléfono (API `android.nfc.tech.MifareClassic`). Sin 
 ## Qué hace
 
 - Vuelca tarjetas Mifare Classic 1K / 2K / 4K probando un diccionario de claves públicas.
-- Guarda cada volcado con timestamp (JSON, en el almacenamiento interno de la app).
+- Guarda cada volcado con timestamp (JSON, en el almacenamiento interno de la app; botones "Compartir último/todos" para sacarlos del móvil).
 - **Diff** automático contra el volcado anterior de la misma tarjeta (por UID).
 - Detecta **value-blocks** en formato nativo Mifare (candidatos a saldo/créditos).
 - Detecta **contadores monótonos** a lo largo del histórico de volcados.

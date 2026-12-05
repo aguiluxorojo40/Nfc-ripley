@@ -23,8 +23,40 @@ object KeyDictionary {
         "587EE5F9350F",
         "A0478CC39091",
         "533CB6C723F6",
-        "8FD0A4F256E9"
-    ).map { hexToBytes(it) }
+        "8FD0A4F256E9",
+        // --- resto: claves públicas muy extendidas (dominio público,
+        // circulan en herramientas open source como MIFARE Classic Tool / mfoc) ---
+        "000000000001",
+        "279305A7A2BF",
+        "DD0505CF9658",
+        "A64598A77478",
+        "A22AE129C013",
+        "7F33625BC129",
+        "8829DA9DAF76",
+        "CB5ADFA85E9D",
+        "0297927C0F77",
+        "FC00018778F7",
+        "3A42F33AF429",
+        "F124C2578AD0",
+        "484558414354",
+        "414C41524D20",
+        "3B7E4FD575AD",
+        "2A2C13CC242A",
+        "5C598C9C58B1",
+        "AB7A976775B4",
+        "0297927C0F77",
+        "BD493A3962B6",
+        "E00000000000",
+        "A1A2A3A4A5A6",
+        "D3F7D3F7D3F7",
+        "C0C1C2C3C4C5",
+        "010203040506",
+        "123456789ABC",
+        "6A1987C40A21",
+        "A68AC0CF0241",
+        "1234567890AB",
+        "515B57505F5A"
+    ).distinctBy { bytesToHex(hexToBytes(it)) }.map { hexToBytes(it) }
 
     fun hexToBytes(hex: String): ByteArray {
         val clean = hex.replace(" ", "")

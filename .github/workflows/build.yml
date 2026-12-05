@@ -3,7 +3,9 @@ name: Build APK
 on:
   push:
     branches: [ main, master ]
-  workflow_dispatch:   # permite lanzarlo a mano desde la pestaña Actions
+  pull_request:          # valida cada PR antes de entrar a main
+    branches: [ main, master ]
+  workflow_dispatch:     # permite lanzarlo a mano desde la pestaña Actions
 
 jobs:
   build:
@@ -28,16 +30,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      # Genera el wrapper si no está presente en el repo (primera vez).
-      - name: Generate Gradle wrapper if missing
-        run: |
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.9
-          fi
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace

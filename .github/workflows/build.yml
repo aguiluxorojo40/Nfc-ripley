@@ -18,8 +18,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # NOTA: no usamos android-actions/setup-android: su versión actual intenta
+      # instalar el paquete obsoleto `tools` (ya eliminado del SDK) y falla con
+      # "Failed to find package 'tools'". El runner ubuntu-latest ya trae el
+      # Android SDK preinstalado (platform-34 + build-tools), que es lo que pide
+      # compileSdk 34, así que Gradle compila directamente con él.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

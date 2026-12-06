@@ -18,8 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # El runner ubuntu-latest ya trae el SDK de Android instalado en $ANDROID_HOME.
+      # Solo instalamos lo que falta y aceptamos licencias; no usamos
+      # android-actions/setup-android porque intenta instalar el paquete
+      # 'tools' (obsoleto, eliminado hace años del repositorio de Google)
+      # y eso hace fallar el job antes de compilar nada.
+      - name: Accept licenses and install Android SDK packages
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

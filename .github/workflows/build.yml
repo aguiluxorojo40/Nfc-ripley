@@ -5,6 +5,12 @@ on:
     branches: [ main, master, 'claude/**' ]
   workflow_dispatch:   # permite lanzarlo a mano desde la pestaña Actions
 
+# Si se hace push dos veces seguidas a la misma rama, cancela el run
+# anterior en vez de dejarlo correr en paralelo para nada.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest        # runner en la nube de GitHub, NO self-hosted
@@ -17,6 +23,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      # Cachea los paquetes del SDK (platform-tools, platform 34, build-tools)
+      # entre ejecuciones para no volver a descargarlos cada vez.
+      - name: Cache Android SDK packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platform-tools
+            ${{ env.ANDROID_HOME }}/platforms/android-34
+            ${{ env.ANDROID_HOME }}/build-tools/34.0.0
+            ${{ env.ANDROID_HOME }}/licenses
+          key: android-sdk-platform34-buildtools34.0.0-v1
 
       # El runner ubuntu-latest ya trae el SDK de Android instalado en $ANDROID_HOME.
       # Solo instalamos lo que falta y aceptamos licencias; no usamos
@@ -31,13 +49,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      # Genera el wrapper si no está presente en el repo (primera vez).
-      - name: Generate Gradle wrapper if missing
-        run: |
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.9
-          fi
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
